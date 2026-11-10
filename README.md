@@ -22,11 +22,18 @@ build instructions are available for rebuilding, including with modified Qt DLLs
 1. Choose **Add files**.
 2. Leave files separate, or enable **Merge files** and choose their order.
 3. Keep the original names or edit **Save as**; choose the destination folder.
-4. Click **Process**. Existing output names receive `(2)`, `(3)`, etc.
+4. For NDA/NDAX files with locally inverted recorded timestamps, optionally enable
+   **Reorder local timestamp inversions**.
+5. Click **Process**. Existing output names receive `(2)`, `(3)`, etc.
 
 Orange messages are non-blocking warnings, green messages confirm saved files,
 and red messages indicate errors. Review warnings and compare converted data
 with the original measurements. Help explains the available options.
+
+Timestamp reordering is disabled by default. When enabled it swaps only complete,
+adjacent NDA/NDAX measurements whose two finite timestamps are inverted. It uses
+constant additional memory, reports the number of repaired pairs, and still stops
+on missing-boundary, non-adjacent or otherwise unresolved time disorder.
 
 ## Column choices
 

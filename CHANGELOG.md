@@ -2,6 +2,8 @@
 
 ## 0.1.2 (Unreleased)
 
+- Add an opt-in NDA/NDAX checkbox for bounded adjacent timestamp reordering;
+  forward the repair warning and preserve strict behavior by default.
 - Fix corrupted Unicode symbols in controls, Help and progress messages.
 
 - Pause on ambiguous columns, show bounded examples and resume with an explicit choice.

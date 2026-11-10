@@ -160,6 +160,9 @@ def test_source_folders_default_and_custom_destination(app, tmp_path):
         battread.write(canonical([0, 1, 2]), path)
     window = MainWindow()
     window.append_files(paths)
+    assert not window.reorder_time.isChecked()
+    window.reorder_time.setChecked(True)
+    assert window.make_job().reorder_time
     assert window.same_folder.isChecked()
     assert not window.folder.isEnabled()
     assert [p.parent for p in window.make_job().outputs] == [first_dir, second_dir]

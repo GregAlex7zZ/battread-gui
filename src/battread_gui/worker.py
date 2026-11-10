@@ -46,6 +46,7 @@ def main() -> int:
         format=cast(OutputFormat, payload["format"]),
         memory_limit=int(payload["memory_limit"]),
         chunk_size=int(payload["chunk_size"]),
+        reorder_time=bool(payload.get("reorder_time", False)),
     )
     process = psutil.Process()
     active_source = ""

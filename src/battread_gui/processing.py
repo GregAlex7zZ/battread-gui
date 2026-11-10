@@ -191,6 +191,7 @@ def checked_chunks(
     *,
     report_missing: bool = True,
     resolve: ColumnResolver | None = None,
+    reorder_time: bool = False,
 ) -> Iterator[pd.DataFrame]:
     """Read chunks while optionally deferring missing-value reports to a summary.
 
@@ -201,11 +202,18 @@ def checked_chunks(
     with warnings.catch_warnings():
         if not report_missing:
             warnings.simplefilter("ignore", MissingValueWarning)
-        yield from _source_chunks(source, chunk_size, check, resolve)
+        yield from _source_chunks(
+            source, chunk_size, check, resolve, reorder_time=reorder_time
+        )
 
 
 def _source_chunks(
-    source: Path, chunk_size: int, check: Check, resolve: ColumnResolver | None = None
+    source: Path,
+    chunk_size: int,
+    check: Check,
+    resolve: ColumnResolver | None = None,
+    *,
+    reorder_time: bool = False,
 ) -> Iterator[pd.DataFrame]:
     """Read through the public API with cancellation checks and guaranteed cleanup.
 
@@ -238,7 +246,14 @@ def _source_chunks(
     emitted = False
     while True:
         iterator = battread.iter_read(
-            source, chunk_size=chunk_size, sep=separator, columns=columns, units=units
+            source,
+            chunk_size=chunk_size,
+            sep=separator,
+            columns=columns,
+            units=units,
+            reorder_time=(
+                reorder_time and source.suffix.casefold() in {".nda", ".ndax"}
+            ),
         )
         try:
             while True:
@@ -321,6 +336,7 @@ def run_job(
                 job.format,
                 job.memory_limit,
                 job.chunk_size,
+                job.reorder_time,
             )
             root = (
                 output_workspaces[target.parent.resolve()]
@@ -348,7 +364,12 @@ def run_job(
         )
         with Sink(stage, "parquet") as sink:
             for frame in checked_chunks(
-                source, job.chunk_size, check, report_missing=False, resolve=resolve
+                source,
+                job.chunk_size,
+                check,
+                report_missing=False,
+                resolve=resolve,
+                reorder_time=job.reorder_time,
             ):
                 for column in battread.CANONICAL_COLUMNS:
                     count = int(frame[column].isna().sum())

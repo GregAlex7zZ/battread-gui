@@ -65,6 +65,7 @@ class Job:
     format: OutputFormat
     memory_limit: int
     chunk_size: int = 50_000
+    reorder_time: bool = False
 
     def validate(self) -> None:
         """Reject invalid plans, aliases, unsafe names and overwrite conflicts.
@@ -78,6 +79,8 @@ class Job:
             raise ValueError("Choose CSV, TXT or Parquet.")
         if self.chunk_size <= 0 or self.memory_limit <= 0:
             raise ValueError("Chunk size and memory budget must be positive.")
+        if type(self.reorder_time) is not bool:
+            raise ValueError("Automatic timestamp reordering must be a boolean.")
         expected = 1 if self.merge else len(self.inputs)
         if len(self.outputs) != expected:
             raise ValueError("The number of output paths does not match the mode.")

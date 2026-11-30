@@ -136,8 +136,16 @@ def configure_style(app: QApplication) -> None:
 
 
 HELP = """<h2>Using battread</h2>
-<p>1. Use <b>Add files</b> in the menu bar. Click the X beside a file to remove
-it, or use <b>Remove all</b> to clear the list.</p>
+<p>battread converts electrochemical cycling files into one standard table with
+elapsed time, current and voltage. It works locally and never changes the
+original files.</p>
+<h3>Supported files</h3>
+<p><b>Inputs:</b> Bio-Logic MPR and MPT; Neware CSV exports; Neware NDA and NDAX
+(experimental); generic CSV and TXT tables with column names; files already in
+battread's standard layout (Parquet, CSV or TXT). <b>Outputs:</b> CSV,
+tab-separated TXT or Parquet.</p>
+<p>1. Use <b>Add files</b> in the menu bar (Ctrl+O). Click the X beside a file to
+remove it, or use <b>Remove all</b> to clear the list.</p>
 <p>2. Files are processed separately by default. Enable <b>Merge files</b>
 to join acquisitions; select a row and use Move up / Move down to set order.</p>
 <p>3. Choose CSV, tab-separated TXT or Parquet. By default each output is saved
@@ -149,6 +157,8 @@ it. The merged output filename is always directly editable. If an automatic name
 would replace an input, the displayed name adds <b>_standardized</b> to protect it.</p>
 <p>5. Click <b>Process</b>. Existing files are never overwritten. Name conflicts
 are resolved automatically as name (2).csv, name (3).csv, and so on.</p>
+<p>Always compare converted data with the original measurements before relying
+on them for scientific results.</p>
 <h3>Message colors</h3>
 <p><span style="color:#a65b00"><b>Orange — warning:</b></span> a non-blocking
 data-quality issue. Processing continues; inspect the affected data before use.
@@ -180,9 +190,15 @@ acquisition contains an adjacent positive interval, the join fails.</p>
 <p>Reading shows phase, file number and rows processed. Writing shows a measured
 percentage for the current output. Remaining time is not guessed.</p>
 <p>The worker processes files sequentially with temporary Parquet on the output
-volume. Allow disk space for standardized inputs and staged outputs. Cancel
-stops the worker; already saved separate results remain valid.</p>
-<p>Windows enforces a committed-memory allocation cap on the worker. The app also
+volume. Allow disk space for standardized inputs and staged outputs, especially
+when merging. Cancel stops the worker; already saved separate results remain
+valid, and a cancelled merge saves no incomplete combined file.</p>
+<p>Temporary files are kept in a <b>.battread-work-</b> folder inside the output
+folder and removed after completion, cancellation or a handled error. A crash or
+power loss can leave this folder behind; delete it only while battread is closed.</p>
+<p>Processing does not start when less than 256 MB of RAM is free; close other
+applications first. Windows enforces a committed-memory allocation cap on the
+worker. The app also
 monitors physical memory and stops when system reserves run low. The budget is
 90% of initially available RAM, without a fixed maximum. These safeguards cannot control
 other applications or guarantee that the whole computer never runs low on RAM.

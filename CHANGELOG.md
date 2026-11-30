@@ -1,9 +1,14 @@
 # Changelog
 
-## 0.1.2 (Unreleased)
+## 0.1.3 (Unreleased)
 
 - Add an opt-in NDA/NDAX checkbox for bounded adjacent timestamp reordering;
   forward the repair warning and preserve strict behavior by default.
+- Expand Help with supported formats, temporary work folders, the minimum free
+  RAM and a reminder to compare converted data with the original measurements.
+
+## 0.1.2
+
 - Fix corrupted Unicode symbols in controls, Help and progress messages.
 
 - Pause on ambiguous columns, show bounded examples and resume with an explicit choice.

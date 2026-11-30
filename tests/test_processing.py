@@ -38,6 +38,7 @@ def test_reorder_time_is_forwarded_only_for_neware(monkeypatch, tmp_path):
     received: list[tuple[str, bool]] = []
 
     def fake_iter_read(source, **options):
+        """Record the reorder option for each source and return one valid chunk."""
         received.append((source.suffix, options["reorder_time"]))
         return iter([canonical([0, 1])])
 

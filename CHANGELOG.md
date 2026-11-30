@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.3 (Unreleased)
+## 0.1.3
 
 - Add an opt-in NDA/NDAX checkbox for bounded adjacent timestamp reordering;
   forward the repair warning and preserve strict behavior by default.

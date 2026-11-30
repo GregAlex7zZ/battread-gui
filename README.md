@@ -3,7 +3,7 @@
 A Windows desktop app for converting local electrochemical cycling files with
 [battread](https://github.com/GregAlex7zZ/battread).
 
-Current source version: **0.1.2**. Executable releases have the features of their
+Current source version: **0.1.3**. Executable releases have the features of their
 release tag; source updates require rebuilding the app.
 
 ## Use the Windows app

@@ -17,8 +17,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("battread")]
 [assembly: AssemblyCompany("Alessandro Gregucci")]
 [assembly: AssemblyCopyright("Copyright 2026 Alessandro Gregucci")]
-[assembly: AssemblyVersion("0.1.2.0")]
-[assembly: AssemblyFileVersion("0.1.2.0")]
+[assembly: AssemblyVersion("0.1.3.0")]
+[assembly: AssemblyFileVersion("0.1.3.0")]
 
 /// <summary>Own the startup notice and one temporary app instance.</summary>
 internal static class PortableLauncher

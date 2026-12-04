@@ -260,3 +260,68 @@ def test_neware_csv_without_step_type_uses_total_clock(tmp_path, merge):
     assert result.time_s.tolist() == expected_times
     assert result.current_mA.tolist() == [0, -1, 2] * len(sources)
     assert result.voltage_V.tolist() == [3.5] * (3 * len(sources))
+
+
+@pytest.mark.parametrize("occupied", [False, True])
+def test_windows_publication_without_hard_links(monkeypatch, tmp_path, occupied):
+    """exFAT/FAT32 lack hard links; Windows rename publishes without overwriting."""
+    import os
+
+    from battread_gui import processing
+
+    def no_links(source, target) -> None:
+        """Fail as Windows does on a volume without hard link support."""
+        raise OSError(22, "Incorrect function")
+
+    real_rename = os.rename
+
+    def windows_rename(source, target) -> None:
+        """Reproduce MoveFileExW without REPLACE_EXISTING on any test system."""
+        if os.path.lexists(target):
+            raise FileExistsError(17, "File exists", str(target))
+        real_rename(source, target)
+
+    source = tmp_path / "input.parquet"
+    battread.write(canonical([0, 1, 2]), source)
+    monkeypatch.setattr(processing, "WINDOWS", True)
+    monkeypatch.setattr(processing.os, "link", no_links)
+    monkeypatch.setattr(processing.os, "rename", windows_rename)
+    output = tmp_path / "output.csv"
+    workspace = tmp_path / "work"
+    workspace.mkdir()
+
+    def race(event) -> None:
+        """Optionally create an unrelated destination right before publication."""
+        if occupied and event.get("phase") == "Writing":
+            output.write_text("unrelated", encoding="utf-8")
+
+    events = []
+
+    def record(event) -> None:
+        """Keep events while exercising the optional race."""
+        race(event)
+        events.append(event)
+
+    run_job(Job((source,), (output,), False, "csv", 1024**3), workspace, record, noop)
+    saved = tmp_path / ("output (2).csv" if occupied else "output.csv")
+    pd.testing.assert_frame_equal(battread.read(saved), canonical([0, 1, 2]))
+    assert [e["output"] for e in events if e["phase"] == "Saved"] == [str(saved)]
+    if occupied:
+        assert output.read_text(encoding="utf-8") == "unrelated"
+
+
+def test_other_systems_keep_link_errors(monkeypatch, tmp_path):
+    """POSIX rename would overwrite, so a link failure must remain an error."""
+    from battread_gui import processing
+
+    def no_links(source, target) -> None:
+        """Simulate a filesystem without hard links."""
+        raise OSError(1, "Operation not permitted")
+
+    monkeypatch.setattr(processing, "WINDOWS", False)
+    monkeypatch.setattr(processing.os, "link", no_links)
+    temporary = tmp_path / "result.csv"
+    temporary.write_text("data", encoding="utf-8")
+    with pytest.raises(OSError):
+        processing.publish(temporary, tmp_path / "output.csv")
+    assert not (tmp_path / "output.csv").exists()

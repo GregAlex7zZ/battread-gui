@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4 (Unreleased)
+
+- Save outputs on exFAT/FAT32 USB drives and other volumes without hard links;
+  publication still never overwrites an existing file.
+
 ## 0.1.3
 
 - Add an opt-in NDA/NDAX checkbox for bounded adjacent timestamp reordering;

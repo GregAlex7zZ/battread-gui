@@ -35,6 +35,32 @@ from battread_gui.models import Job, OutputFormat, available_destination
 
 ColumnResolver = Callable[[Path, Selectors, Units], tuple[Selectors, Units]]
 
+WINDOWS = os.name == "nt"
+
+
+def publish(temporary: Path, destination: Path) -> None:
+    """Atomically expose a finished file without ever replacing an existing path.
+
+    Both paths are on the same volume. A hard link is preferred. exFAT/FAT32 USB
+    drives and some network shares have no hard links (for example WinError 1).
+    Windows rename is then used: on one volume it is also atomic and raises
+    FileExistsError instead of overwriting. POSIX rename would overwrite, so
+    other systems keep the original error.
+
+    Raises:
+        FileExistsError: The destination appeared; the caller picks a new name.
+    """
+    try:
+        os.link(temporary, destination)
+        return
+    except FileExistsError:
+        raise
+    except OSError:
+        if not WINDOWS:
+            raise
+    os.rename(temporary, destination)
+
+
 # Arrow's runtime APIs have no complete typing stubs. Keep the untyped boundary
 # inside serialization; all application plans and callbacks remain typed.
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
@@ -436,8 +462,6 @@ def run_job(
                         }
                     )
         check()
-        # A hard link is atomic and cannot clobber an existing path. Both paths
-        # are on the same volume. Never fall back to an unsafe rename on error.
         reserved = {
             p.resolve() for p in (*job.inputs, *job.outputs) if p != destination
         }
@@ -445,7 +469,7 @@ def run_job(
         while True:
             check()
             try:
-                os.link(temporary, destination)
+                publish(temporary, destination)
                 break
             except FileExistsError:
                 destination = available_destination(requested_destination, reserved)

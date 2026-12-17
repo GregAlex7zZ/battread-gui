@@ -173,10 +173,9 @@ not a prediction of peak RAM or output/temporary disk requirements.</p>
 Measured current and its sign take precedence over reconstruction. Every CSV
 with Time and Total Time uses Total Time; declared units are preserved and a
 bare paired Total Time means seconds. Missing rows are never silently removed.</p>
-<p><b>Reorder local timestamp inversions</b> applies only to NDA/NDAX. It swaps
-complete adjacent measurements when both recorded timestamps are finite and
-inverted, using constant additional memory. A warning reports repaired pairs;
-all remaining time disorder still stops processing. The option is off by default.</p>
+<p>Split Neware NDAX files take time from the cycler's step clock, so a clock
+change on the recording computer does not stop processing. An orange
+ClockDiscrepancyWarning reports where that computer's clock disagreed.</p>
 <h3>Choose column</h3>
 <p>For remaining ambiguities, the worker pauses. Choose a candidate and its source
 unit, review the sample values and evidence, then press Continue. Column numbers
@@ -327,12 +326,6 @@ class MainWindow(QMainWindow):
         self.same_folder.setChecked(True)
         self.same_folder.toggled.connect(self.update_destination)
         modes.addWidget(self.same_folder)
-        self.reorder_time = QCheckBox("Reorder local timestamp inversions")
-        self.reorder_time.setToolTip(
-            "For NDA/NDAX only: stably swap adjacent measurements whose recorded "
-            "timestamps are inverted. Other time errors still stop conversion."
-        )
-        modes.addWidget(self.reorder_time)
         modes.addStretch()
         modes.addWidget(self.keep_names)
         settings_layout.addLayout(modes)
@@ -717,7 +710,6 @@ class MainWindow(QMainWindow):
             self.merge_box.isChecked(),
             format,
             budget,
-            reorder_time=self.reorder_time.isChecked(),
         )
         job.validate()
         return job
@@ -759,7 +751,6 @@ class MainWindow(QMainWindow):
                 "format": job.format,
                 "memory_limit": job.memory_limit,
                 "chunk_size": job.chunk_size,
-                "reorder_time": job.reorder_time,
                 "output_workspaces": staging,
             }
             (Path(self.workspace.name) / "job.json").write_text(

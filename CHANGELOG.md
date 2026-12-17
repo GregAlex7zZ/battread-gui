@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4 (Unreleased)
+
+- Remove the NDA/NDAX timestamp-reordering checkbox. battread 0.1.3 takes split
+  NDAX time from the cycler's step clock, so recording-computer clock changes no
+  longer stop conversion and are reported as `ClockDiscrepancyWarning`.
+- Save outputs on exFAT/FAT32 USB drives and other volumes without hard links;
+  publication still never overwrites an existing file.
+
 ## 0.1.3
 
 - Add an opt-in NDA/NDAX checkbox for bounded adjacent timestamp reordering;

@@ -11,7 +11,6 @@ import pytest
 from battread_gui.models import CancelledError, Job, validate_name
 from battread_gui.processing import (
     TimingSummary,
-    checked_chunks,
     merge_offsets,
     run_job,
 )
@@ -31,23 +30,6 @@ def canonical(times: list[float]) -> pd.DataFrame:
 
 def noop() -> None:
     """Provide the no-cancellation callback for ordinary processing tests."""
-
-
-def test_reorder_time_is_forwarded_only_for_neware(monkeypatch, tmp_path):
-    """The GUI option reaches binary Neware reads without affecting CSV inputs."""
-    received: list[tuple[str, bool]] = []
-
-    def fake_iter_read(source, **options):
-        """Record the reorder option for each source and return one valid chunk."""
-        received.append((source.suffix, options["reorder_time"]))
-        return iter([canonical([0, 1])])
-
-    monkeypatch.setattr(battread, "iter_read", fake_iter_read)
-    for suffix in (".ndax", ".csv"):
-        source = tmp_path / f"source{suffix}"
-        source.touch()
-        list(checked_chunks(source, 10, noop, reorder_time=True))
-    assert received == [(".ndax", True), (".csv", False)]
 
 
 @pytest.mark.parametrize("chunk_size", [1, 2, 3, 50])

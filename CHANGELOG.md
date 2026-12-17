@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.4 (Unreleased)
+## 0.1.4
 
 - Remove the NDA/NDAX timestamp-reordering checkbox. battread 0.1.3 takes split
   NDAX time from the cycler's step clock, so recording-computer clock changes no
